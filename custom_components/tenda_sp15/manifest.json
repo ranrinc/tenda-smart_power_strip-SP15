@@ -2,6 +2,7 @@
   "domain": "tenda_sp15",
   "name": "Tenda SP15",
   "codeowners": ["@ranrinc"],
+  "categories": ["outlet"],
   "config_flow": true,
   "documentation": "https://github.com/ranrinc/tenda-smart_power_strip-SP15",
   "iot_class": "local_polling",
