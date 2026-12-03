@@ -1,0 +1,1 @@
+# tenda-smart_power_strip-SP15
