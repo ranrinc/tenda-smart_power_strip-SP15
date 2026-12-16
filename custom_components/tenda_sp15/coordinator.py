@@ -1,14 +1,15 @@
 """DataUpdateCoordinator for Tenda SP15."""
 from __future__ import annotations
 
+import asyncio
 from datetime import timedelta
 import logging
 from typing import Any
 
 import aiohttp
-import async_timeout
 
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -36,7 +37,7 @@ class TendaSP15Coordinator(DataUpdateCoordinator[dict[str, bool]]):
     async def _async_update_data(self) -> dict[str, bool]:
         """Fetch state of all sub-devices from /getSta."""
         try:
-            async with async_timeout.timeout(5):
+            async with asyncio.timeout(5):
                 response = await self.session.get(f"{self.base_url}/getSta")
                 response.raise_for_status()
                 payload = await response.json(content_type=None)
@@ -67,7 +68,7 @@ class TendaSP15Coordinator(DataUpdateCoordinator[dict[str, bool]]):
             ]
         }
         try:
-            async with async_timeout.timeout(5):
+            async with asyncio.timeout(5):
                 response = await self.session.post(
                     f"{self.base_url}/setSta",
                     json=body,
@@ -81,5 +82,6 @@ class TendaSP15Coordinator(DataUpdateCoordinator[dict[str, bool]]):
             await self.async_request_refresh()
 
         except (aiohttp.ClientError, TimeoutError) as err:
-            _LOGGER.error("Failed to set %s on %s: %s", dev_name, self.host, err)
-            raise
+            raise HomeAssistantError(
+                f"Failed to set {dev_name} on Tenda SP15 at {self.host}: {err}"
+            ) from err

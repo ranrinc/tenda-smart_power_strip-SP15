@@ -1,10 +1,10 @@
 """Config flow for Tenda SP15 integration."""
 from __future__ import annotations
 
+import asyncio
 from typing import Any
 
 import aiohttp
-import async_timeout
 import voluptuous as vol
 
 from homeassistant import config_entries
@@ -35,7 +35,7 @@ class TendaSP15ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
 
             session = async_get_clientsession(self.hass)
             try:
-                async with async_timeout.timeout(5):
+                async with asyncio.timeout(5):
                     resp = await session.get(f"http://{host}:{DEFAULT_PORT}/getSta")
                     resp.raise_for_status()
                     data = await resp.json(content_type=None)
